@@ -93,6 +93,13 @@ export default class Monster extends Phaser.GameObjects.Container {
       this.add(this.knight);
       this.knightAnimationTime = 0;
       this.knightAttackTime = 0;
+    } else if (this.grade === "mystic") {
+      this.mystic = this.scene.add.image(0, 0, "mystic-motion", 0)
+        .setScale(this.height / 220)
+        .setFlipX(this.team !== "player");
+      this.add(this.mystic);
+      this.mysticAnimationTime = 0;
+      this.mysticAttackTime = 0;
     } else if (this.grade === "legendary") {
       this.dragon = this.scene.add.image(0, 0, "legendary-dragon")
         .setDisplaySize(this.width, this.height)
@@ -300,6 +307,7 @@ export default class Monster extends Phaser.GameObjects.Container {
     if (this.golem) this.updateGolemAnimation(delta);
     if (this.knight) this.updateKnightAnimation(delta);
     if (this.alien) this.updateAlienAnimation(delta);
+    if (this.mystic) this.updateMysticAnimation(delta);
     this.alignSpritesToGround();
 
     if (this.state === "moving") {
@@ -358,6 +366,7 @@ export default class Monster extends Phaser.GameObjects.Container {
       if (this.golem) this.golemAttackTime = 400;
       if (this.knight) this.knightAttackTime = 400;
       if (this.alien) this.alienAttackTime = 400;
+      if (this.mystic) this.mysticAttackTime = 400;
       const hit = this.rollCriticalDamage(this.attackDamage);
       target.takeDamage(hit.damage, {
         sourceX: this.x,
@@ -370,6 +379,16 @@ export default class Monster extends Phaser.GameObjects.Container {
     this.scene.time.delayedCall(this.attackCooldown, () => {
       this.canAttack = true;
     });
+  }
+
+  updateMysticAnimation(delta) {
+    this.mysticAnimationTime += delta;
+    if (this.mysticAttackTime > 0) {
+      this.mysticAttackTime = Math.max(0, this.mysticAttackTime - delta);
+      this.mystic.setFrame(8 + Math.min(3, Math.floor((400 - this.mysticAttackTime) / 100)));
+    } else {
+      this.mystic.setFrame(this.state === "moving" ? Math.floor(this.mysticAnimationTime / 100) % 8 : 8);
+    }
   }
 
   updateAlienAnimation(delta) {
@@ -390,6 +409,7 @@ export default class Monster extends Phaser.GameObjects.Container {
     };
     align(this.commonSprite, 0.93);
     align(this.alien, 0.9);
+    align(this.mystic, 0.9);
     align(this.knight, this.knightAttackTime > 0 || this.state !== "moving" ? 1 : 0.94);
     align(this.golem, 0.94);
     align(this.dragon, 0.9);
