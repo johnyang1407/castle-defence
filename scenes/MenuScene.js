@@ -27,6 +27,13 @@ export default class MenuScene extends Phaser.Scene {
         });
         title.setOrigin(0.5);
 
+        this.add.text(width / 2, height * 0.25 + titleFontSize * 0.72,
+            'johnyang1407@gmail.com 건의함', {
+                fontSize: `${Math.max(14, Math.min(18, width * 0.014))}px`,
+                fontFamily: 'Arial, sans-serif',
+                color: '#bce7ff'
+            }).setOrigin(0.5);
+
         // 서브 타이틀
         const subtitle = this.add.text(width / 2, height * 0.25 + titleFontSize + 20, 'AI 난이도를 선택하세요', {
             fontSize: `${subtitleFontSize}px`,

@@ -10,6 +10,7 @@ import knightRunImage from '../docs/images/super-epic-run.png';
 import knightAttackImage from '../docs/images/super-epic-attack.png';
 import alienImage from '../docs/images/rare-alien.png';
 import mysticImage from '../docs/images/mystic.png';
+import winterBackground from '../assets/winter-background.png';
 
 export default class BootScene extends Phaser.Scene {
     constructor() {
@@ -17,7 +18,7 @@ export default class BootScene extends Phaser.Scene {
     }
 
     preload() {
-        this.load.image('winter-background', 'assets/winter-background.png');
+        this.load.image('winter-background', winterBackground);
         // 로딩 화면 표시
         this.createLoadingScreen();
         this.load.spritesheet('legendary-dragon', dragonImage, { frameWidth: 362, frameHeight: 362 });

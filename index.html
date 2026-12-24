@@ -69,9 +69,13 @@
 
     <script>
         document.getElementById('refresh-game').addEventListener('click', () => {
+            const button = document.getElementById('refresh-game');
+            button.textContent = '새로고침 중…';
+            button.disabled = true;
             const url = new URL(window.location.href);
             url.searchParams.set('refresh', Date.now().toString());
-            window.location.replace(url.href);
+            // Allow the browser to paint the feedback before navigating.
+            requestAnimationFrame(() => window.location.replace(url.href));
         });
     </script>
 
