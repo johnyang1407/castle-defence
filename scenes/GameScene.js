@@ -45,6 +45,7 @@ export default class GameScene extends Phaser.Scene {
 
     // 배경 및 바닥 생성
     this.createBackground(width, height);
+    this.createSnow(width);
 
     // 성 생성
     this.createCastles(width, height);
@@ -110,43 +111,55 @@ export default class GameScene extends Phaser.Scene {
   }
 
   createBackground(width, height) {
-    // 게임 필드 배경 (상단)
-    this.add
-      .rectangle(
-        width / 2,
-        this.GAME_FIELD_HEIGHT / 2,
-        width,
-        this.GAME_FIELD_HEIGHT,
-        COLORS.BACKGROUND,
-      )
+    // Align the snowy surface in the artwork with the gameplay ground line.
+    this.add.image(0, 0, 'winter-background')
+      .setOrigin(0, 0)
+      .setDisplaySize(width, this.GROUND_Y / 0.84)
       .setDepth(DEPTH.BACKGROUND);
-
-    // 바닥 (게임 필드 하단)
-    this.add
-      .rectangle(
-        width / 2,
-        this.GROUND_Y + this.GROUND_HEIGHT / 2,
-        width,
-        this.GROUND_HEIGHT,
-        COLORS.GROUND,
-      )
-      .setDepth(DEPTH.GROUND);
-
-    // 카드 UI 패널 배경 (하단)
-    this.add
-      .rectangle(
-        width / 2,
-        this.GAME_FIELD_HEIGHT + this.UI_PANEL_HEIGHT / 2,
-        width,
-        this.UI_PANEL_HEIGHT,
-        0x0d0d1a,
-      )
-      .setDepth(DEPTH.UI - 1);
-
-    // 패널 상단 구분선
-    this.add
-      .rectangle(width / 2, this.GAME_FIELD_HEIGHT, width, 3, 0x444466)
+    this.add.rectangle(width / 2, this.GAME_FIELD_HEIGHT + this.UI_PANEL_HEIGHT / 2,
+      width, this.UI_PANEL_HEIGHT, 0x0d0d1a).setDepth(DEPTH.UI - 1);
+    this.add.rectangle(width / 2, this.GAME_FIELD_HEIGHT, width, 3, 0x86cfff)
       .setDepth(DEPTH.UI);
+  }
+
+  createSnow(width) {
+    this.snowflakes = Array.from({ length: 65 }, (_, index) => {
+      const size = Phaser.Math.Between(2, 5);
+      const flake = this.add.graphics();
+      flake.fillStyle(0xffffff, Phaser.Math.FloatBetween(0.55, 0.95));
+      if (index < 10) {
+        // Larger pixel-art flakes echo the snowflakes in the background illustration.
+        const pixel = Phaser.Math.Between(2, 3);
+        flake.fillRect(-pixel, -3 * pixel, 2 * pixel, 6 * pixel);
+        flake.fillRect(-3 * pixel, -pixel, 6 * pixel, 2 * pixel);
+        flake.fillRect(-2 * pixel, -2 * pixel, pixel, pixel);
+        flake.fillRect(pixel, -2 * pixel, pixel, pixel);
+        flake.fillRect(-2 * pixel, pixel, pixel, pixel);
+        flake.fillRect(pixel, pixel, pixel, pixel);
+      } else {
+        flake.fillRect(0, 0, size, size);
+      }
+      flake.setPosition(Phaser.Math.Between(0, width),
+        Phaser.Math.Between(0, this.GROUND_Y)).setDepth(DEPTH.GROUND + 1);
+      return {
+        flake,
+        speed: Phaser.Math.Between(25, 65),
+        drift: Phaser.Math.FloatBetween(4, 15),
+        phase: Phaser.Math.FloatBetween(0, Math.PI * 2),
+      };
+    });
+  }
+
+  updateSnow(time, delta) {
+    const seconds = Math.min(delta, 100) / 1000;
+    for (const snow of this.snowflakes) {
+      snow.flake.y += snow.speed * seconds;
+      snow.flake.x += Math.sin(time / 1000 + snow.phase) * snow.drift * seconds;
+      if (snow.flake.y > this.GROUND_Y) {
+        snow.flake.y = 0;
+        snow.flake.x = Phaser.Math.Between(0, this.scale.width);
+      }
+    }
   }
 
   createCastles(width, height) {
@@ -426,6 +439,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    this.updateSnow(time, delta);
     if (this.gameOver) return;
 
     // UI 업데이트
@@ -722,11 +736,13 @@ export default class GameScene extends Phaser.Scene {
     // 가장 가까운 적 찾기
     let closest = null;
     let closestDist = CASTLE.ATTACK_RANGE;
+    // Measure from the outside edge on both sides, preserving the player's range.
+    const rangeOriginX = castle.x + (castle.team === "ai" ? castle.width : 0);
 
     children.forEach((enemy) => {
       if (enemy.hp <= 0) return;
 
-      const dist = Math.abs(enemy.x - castle.x);
+      const dist = Math.abs(enemy.x - rangeOriginX);
       if (dist < closestDist) {
         closestDist = dist;
         closest = enemy;

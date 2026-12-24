@@ -17,6 +17,7 @@ export default class BootScene extends Phaser.Scene {
     }
 
     preload() {
+        this.load.image('winter-background', 'assets/winter-background.png');
         // 로딩 화면 표시
         this.createLoadingScreen();
         this.load.spritesheet('legendary-dragon', dragonImage, { frameWidth: 362, frameHeight: 362 });
