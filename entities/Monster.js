@@ -365,7 +365,10 @@ export default class Monster extends Phaser.GameObjects.Container {
       if (this.commonSprite) this.commonAttackTime = 400;
       if (this.golem) this.golemAttackTime = 400;
       if (this.knight) this.knightAttackTime = 400;
-      if (this.alien) this.alienAttackTime = 400;
+      if (this.alien) {
+        this.alienAttackTime = 400;
+        this.scene.sound.play('alien-attack');
+      }
       if (this.mystic) this.mysticAttackTime = 400;
       const hit = this.rollCriticalDamage(this.attackDamage);
       target.takeDamage(hit.damage, {

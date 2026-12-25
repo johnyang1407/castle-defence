@@ -9,6 +9,7 @@ import golemAttackImage from '../docs/images/nature-golem-attack-4.png';
 import knightRunImage from '../docs/images/super-epic-run.png';
 import knightAttackImage from '../docs/images/super-epic-attack.png';
 import alienImage from '../docs/images/rare-alien.png';
+import alienAttackSound from '../docs/sound/061.ogg';
 import mysticImage from '../docs/images/mystic.png';
 import winterBackground from '../assets/winter-background.png';
 
@@ -28,6 +29,7 @@ export default class BootScene extends Phaser.Scene {
         this.load.image('super-epic-run-source', knightRunImage);
         this.load.image('super-epic-attack-source', knightAttackImage);
         this.load.image('rare-alien-source', alienImage);
+        this.load.audio('alien-attack', alienAttackSound);
         this.load.image('mystic-source', mysticImage);
 
         // 현재는 에셋 없이 시작 (나중에 추가)
